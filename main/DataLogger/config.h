@@ -18,7 +18,7 @@ extern "C" {
 // Default UART Configuration
 #define CONFIG_UART1_DEFAULT_BAUD       9600
 #define CONFIG_UART2_DEFAULT_BAUD       115200
-#define CONFIG_UART3_DEFAULT_BAUD       38400
+#define CONFIG_UART3_DEFAULT_BAUD       9600
 
 // Default ADC Configuration - MATCHED TO WEBSOCKET RATE
 #define CONFIG_ADC_DEFAULT_SAMPLE_RATE  20   // Hz - matches WebSocket streaming rate
@@ -52,6 +52,9 @@ extern "C" {
 #define CONFIG_ADC2_PIN                 ADC_CHANNEL_1  // GPIO1
 #define CONFIG_ADC3_PIN                 ADC_CHANNEL_2  // GPIO2
 #define CONFIG_ADC4_PIN                 ADC_CHANNEL_3  // GPIO3
+
+// Boot Button Configuration (ESP32-C6)
+#define CONFIG_BOOT_BUTTON_PIN          GPIO_NUM_9     // Boot button on ESP32-C6
 
 // System Configuration Structure
 typedef struct {

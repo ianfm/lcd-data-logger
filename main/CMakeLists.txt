@@ -14,6 +14,7 @@ idf_component_register(
                               "DataLogger/storage_manager.c"
                               "DataLogger/network_manager.c"
                               "DataLogger/display_manager.c"
+                              "DataLogger/button_manager.c"
                               "DataLogger/data_logger.c"
                               "DataLogger/test_suite.c"
 

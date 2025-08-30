@@ -18,3 +18,4 @@ void boot_status_display_init(void);
 void boot_status_update(const char* status);
 void boot_wifi_status_update(void);
 void boot_temp_status_update(void);
+void clear_all_display_objects(void);

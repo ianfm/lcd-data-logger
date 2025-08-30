@@ -88,14 +88,12 @@ esp_err_t data_logger_init(void) {
         return ret;
     }
 
-    // TODO Ian: POTENTIAL CONFLICT - display_manager_init() would conflict with LVGL_Init()
-    // in main.c if both try to initialize LVGL system (currently disabled to avoid conflict)
-    // Initialize Display Manager (disabled to avoid conflict with original LVGL demo)
-    // ret = display_manager_init();
-    // if (ret != ESP_OK) {
-    //     ESP_LOGE(TAG, "Failed to initialize Display Manager: %s", esp_err_to_name(ret));
-    //     return ret;
-    // }
+    // Initialize Display Manager (LVGL is already initialized in main.c)
+    ret = display_manager_init();
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to initialize Display Manager: %s", esp_err_to_name(ret));
+        return ret;
+    }
 
     ESP_LOGI(TAG, "Data Logger Core initialized");
     return ESP_OK;
@@ -132,12 +130,12 @@ esp_err_t data_logger_start(void) {
         // Continue without network - not critical for basic operation
     }
 
-    // Start Display Manager (disabled to avoid conflict with original LVGL demo)
-    // ret = display_manager_start();
-    // if (ret != ESP_OK) {
-    //     ESP_LOGE(TAG, "Failed to start Display Manager: %s", esp_err_to_name(ret));
-    //     // Continue without display - not critical for basic operation
-    // }
+    // Start Display Manager
+    ret = display_manager_start();
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to start Display Manager: %s", esp_err_to_name(ret));
+        // Continue without display - not critical for basic operation
+    }
 
     // Start data coordination task
     BaseType_t task_ret = xTaskCreate(data_coordination_task, "data_coord", 4096, NULL, 5, &g_data_coordination_task);

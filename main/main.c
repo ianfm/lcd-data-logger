@@ -25,6 +25,8 @@
 #include "config.h"
 #include "hal.h"
 #include "data_logger.h"
+#include "button_manager.h"
+#include "display_manager.h"
 
 static const char* TAG = "MAIN";
 
@@ -132,6 +134,21 @@ void app_main(void)
     boot_wifi_status_update();
     boot_temp_status_update();
 
+    // Initialize button manager for screen switching
+    ESP_LOGI(TAG, "Initializing button manager for screen switching...");
+    ret = button_manager_init_with_screen_switch(CONFIG_BOOT_BUTTON_PIN);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Button manager initialization failed: %s", esp_err_to_name(ret));
+        // Continue without button functionality
+    } else {
+        ret = button_manager_start();
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Button manager start failed: %s", esp_err_to_name(ret));
+        } else {
+            ESP_LOGI(TAG, "Button manager started - boot button can now switch screens");
+        }
+    }
+
     // Update boot status - Step 4
     boot_status_update("Step 4/8: Running Self Test");
 
@@ -159,10 +176,10 @@ void app_main(void)
     data_logger_print_status();
 
     // Update boot status - Step 7
-    boot_status_update("Step 7/8: Starting ADC Display");
+    boot_status_update("Step 7/8: Switching to Display Manager");
 
-    // Now switch to ADC display
-    adc_display_init();
+    // Brief pause to show final boot status
+    vTaskDelay(pdMS_TO_TICKS(1000));
 
     // Update boot status - Step 8 (Final)
     boot_status_update("Step 8/8: System Ready!");
@@ -170,7 +187,14 @@ void app_main(void)
     boot_temp_status_update(); // Final temperature update
 
     // Brief pause to show "System Ready!" message
-    vTaskDelay(pdMS_TO_TICKS(1000));
+    vTaskDelay(pdMS_TO_TICKS(1500));
+
+    // Now clear boot display and let display manager take over
+    ESP_LOGI(TAG, "Switching from boot display to display manager screens");
+    clear_all_display_objects();
+
+    // Force display manager to load its initial screen
+    display_manager_set_mode(DISPLAY_MODE_STATUS);
 
     ESP_LOGI(TAG, "Data logger running, entering main loop");
 
@@ -187,8 +211,10 @@ void app_main(void)
             ESP_LOGD(TAG, "Main loop running, feeding watchdog");
         }
 
-        // Handle LVGL updates (RE-ENABLED WITH SAFETY)
-        if (lvgl_enabled) {
+        // Handle LVGL updates (OPTIMIZED FOR DISPLAY MANAGER)
+        // Only call lv_timer_handler if display manager is not running
+        // to avoid conflicts between main loop and display manager task
+        if (lvgl_enabled && !display_manager_is_running()) {
             uint32_t lvgl_start = esp_timer_get_time() / 1000;  // Convert to ms
             lv_timer_handler();
             uint32_t lvgl_duration = (esp_timer_get_time() / 1000) - lvgl_start;
@@ -203,6 +229,14 @@ void app_main(void)
                     ESP_LOGE(TAG, "LVGL consistently slow, disabling to prevent watchdog timeout");
                     lvgl_enabled = false;
                 }
+            }
+        } else if (display_manager_is_running()) {
+            // Display manager is handling LVGL updates, just call lv_timer_handler occasionally
+            // to handle any remaining timers (like ADC update timer if still active)
+            static uint32_t lvgl_counter = 0;
+            if (++lvgl_counter >= 10) {  // Every 100ms (10 * 10ms loop delay)
+                lvgl_counter = 0;
+                lv_timer_handler();
             }
         }
 

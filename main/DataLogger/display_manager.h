@@ -20,7 +20,8 @@ typedef enum {
     DISPLAY_MODE_DATA = 1,      // Data monitoring screen
     DISPLAY_MODE_NETWORK = 2,   // Network information screen
     DISPLAY_MODE_CONFIG = 3,    // Configuration screen
-    DISPLAY_MODE_OFF = 4        // Display off (power save)
+    DISPLAY_MODE_UART_TRAFFIC = 4, // UART traffic monitoring screen
+    DISPLAY_MODE_OFF = 5        // Display off (power save)
 } display_mode_t;
 
 // LED Status Indicators
@@ -49,7 +50,15 @@ esp_err_t display_manager_update_status_screen(void);
 esp_err_t display_manager_update_data_screen(void);
 esp_err_t display_manager_update_network_screen(void);
 esp_err_t display_manager_update_config_screen(void);
+esp_err_t display_manager_update_uart_traffic_screen(void);
 esp_err_t display_manager_force_update(void);
+
+// Screen Creation (Internal)
+esp_err_t display_manager_create_status_screen(void);
+esp_err_t display_manager_create_data_screen(void);
+esp_err_t display_manager_create_network_screen(void);
+esp_err_t display_manager_create_config_screen(void);
+esp_err_t display_manager_create_uart_traffic_screen(void);
 
 // LED Control
 esp_err_t display_manager_set_led_status(led_status_t status);
